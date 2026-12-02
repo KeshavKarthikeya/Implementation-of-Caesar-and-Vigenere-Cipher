@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CipherLab – Caesar & Vigenère Cipher Analysis</title>
+    <meta name="description" content="Explore, encrypt, decrypt and cryptanalyse Caesar and Vigenère ciphers with interactive tools, brute-force analysis, and step-by-step theory.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Favicon emoji -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔐</text></svg>">
+</head>
+<body class="light-mode" id="page-body">
+
+<!-- ══════════════════ NAVBAR ══════════════════ -->
+<nav class="navbar" id="navbar">
+    <div class="nav-container">
+        <a href="#home" class="nav-brand">
+            <span class="brand-icon">🔐</span>
+            <span class="brand-text">CipherLab</span>
+        </a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#learn"     class="nav-link">Learn</a></li>
+            <li><a href="#caesar"    class="nav-link">Caesar</a></li>
+            <li><a href="#vigenere"  class="nav-link">Vigenère</a></li>
+            <li><a href="#cryptanalysis" class="nav-link">Cryptanalysis</a></li>
+            <li><a href="#compare"   class="nav-link">Compare</a></li>
+            <li><a href="#about"     class="nav-link">About</a></li>
+        </ul>
+        <div class="nav-actions">
+            <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark/light mode">
+                <span class="theme-icon">🌙</span>
+            </button>
+            <button class="nav-hamburger" id="navHamburger" aria-label="Toggle menu">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </div>
+</nav>
+
+<!-- ══════════════════ HERO ══════════════════ -->
+<section class="hero" id="home">
+    <div class="hero-bg">
+        <canvas id="cipherCanvas"></canvas>
+    </div>
+    <div class="hero-content">
+        <div class="hero-badge">College Research Project · Cryptography</div>
+        <h1 class="hero-title">
+            Implementation &amp;<br>
+            <span class="gradient-text">Cryptanalysis</span>
+        </h1>
+        <p class="hero-subtitle">of Caesar &amp; Vigenère Ciphers</p>
+        <p class="hero-desc">
+            Explore the mathematics behind classical ciphers — encrypt, decrypt,
+            and attack them with brute-force, frequency analysis, and the Kasiski examination.
+        </p>
+        <div class="hero-actions">
+            <a href="#caesar" class="btn btn-primary" id="tryNowBtn">
+                <span>Try It Now</span>
+                <svg class="btn-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+            <a href="#learn" class="btn btn-outline">
+                <span>Learn Theory</span>
+            </a>
+        </div>
+        <div class="hero-stats">
+            <div class="stat"><span class="stat-num">26<sup>n</sup></span><span class="stat-label">Vigenère Key Space</span></div>
+            <div class="stat"><span class="stat-num">25</span><span class="stat-label">Caesar Shifts</span></div>
+            <div class="stat"><span class="stat-num">3</span><span class="stat-label">Attack Methods</span></div>
+        </div>
+    </div>
+    <div class="scroll-indicator" aria-hidden="true">
+        <div class="scroll-dot"></div>
+    </div>
+</section>
+
+<!-- ══════════════════ LEARN ══════════════════ -->
+<section class="section" id="learn">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">Theory</span>
+            <h2 class="section-title">Understanding Classical Ciphers</h2>
+            <p class="section-desc">Master the mathematics and history behind two of the most studied ciphers in cryptography.</p>
+        </div>
+
+        <!-- Accordion Cards -->
+        <div class="accordion-grid">
+
+            <!-- Caesar History -->
+            <div class="accordion-card" data-id="hist-caesar">
+                <button class="accordion-header" aria-expanded="false">
+                    <div class="acc-icon">🏛️</div>
+                    <div class="acc-meta">
+                        <span class="acc-tag">Caesar Cipher</span>
+                        <h3 class="acc-title">History &amp; Overview</h3>
+                    </div>
+                    <svg class="acc-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+                <div class="accordion-body">
+                    <p>Named after <strong>Julius Caesar</strong> (100–44 BC), who used it to protect military communications. It is a <em>substitution cipher</em> — every letter is replaced by a letter a fixed number of positions down the alphabet.</p>
+                    <div class="formula-block">
+                        <h4>Encryption Formula</h4>
+                        <code>E(x) = (x + k) mod 26</code>
+                        <p class="formula-note">where x = letter index [0-25], k = shift key</p>
+                    </div>
+                    <div class="formula-block">
+                        <h4>Decryption Formula</h4>
+                        <code>D(x) = (x − k + 26) mod 26</code>
+                    </div>
+                    <div class="example-box">
+                        <h4>Worked Example — Shift 3</h4>
+                        <div class="alpha-row">
+                            <span class="row-label">Plain:</span>
+                            <div class="alpha-cells plain-cells" id="caesarPlainAlpha"></div>
+                        </div>
+                        <div class="alpha-row">
+                            <span class="row-label">Cipher:</span>
+                            <div class="alpha-cells cipher-cells" id="caesarCipherAlpha"></div>
+                        </div>
+                        <p class="example-text">HELLO → <strong>KHOOR</strong></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Caesar Security -->
+            <div class="accordion-card" data-id="sec-caesar">
+                <button class="accordion-header" aria-expanded="false">
+                    <div class="acc-icon">🔍</div>
+                    <div class="acc-meta">
+                        <span class="acc-tag">Caesar Cipher</span>
+                        <h3 class="acc-title">Security &amp; Weaknesses</h3>
+                    </div>
+                    <svg class="acc-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+                <div class="accordion-body">
+                    <p>The Caesar cipher has only <strong>25 possible keys</strong> (shifts 1–25), making it trivially broken by exhaustive search. Furthermore, letter frequencies are preserved — 'E' in English appears ~12.7% of the time, and the most frequent ciphertext letter reveals the shift.</p>
+                    <div class="weakness-list">
+                        <div class="weakness-item">
+                            <span class="weakness-icon">⚠️</span>
+                            <div><strong>Tiny Key Space:</strong> Only 25 possible shifts. Can be cracked by hand in minutes.</div>
+                        </div>
+                        <div class="weakness-item">
+                            <span class="weakness-icon">📊</span>
+                            <div><strong>Frequency Preservation:</strong> Letter frequencies are unchanged. Chi-squared analysis immediately identifies the shift.</div>
+                        </div>
+                        <div class="weakness-item">
+                            <span class="weakness-icon">🔓</span>
+                            <div><strong>Known-Plaintext Attack:</strong> A single known word breaks the cipher trivially.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vigenere History -->
+            <div class="accordion-card" data-id="hist-vigenere">
+                <button class="accordion-header" aria-expanded="false">
+                    <div class="acc-icon">📜</div>
+                    <div class="acc-meta">
+                        <span class="acc-tag">Vigenère Cipher</span>
+                        <h3 class="acc-title">History &amp; Overview</h3>
+                    </div>
+                    <svg class="acc-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+                <div class="accordion-body">
+                    <p>Described by <strong>Blaise de Vigenère</strong> in 1586 (though conceived by Giovan Battista Bellaso in 1553). For centuries it was called "<em>le chiffre indéchiffrable</em>" — the undecipherable cipher. It uses a <em>polyalphabetic substitution</em>: each letter is shifted by the corresponding letter of a repeating keyword.</p>
+                    <div class="formula-block">
+                        <h4>Encryption Formula</h4>
+                        <code>C<sub>i</sub> = (P<sub>i</sub> + K<sub>i mod m</sub>) mod 26</code>
+                        <p class="formula-note">where P = plaintext, K = key, m = key length, i = position</p>
+                    </div>
+                    <div class="formula-block">
+                        <h4>Decryption Formula</h4>
+                        <code>P<sub>i</sub> = (C<sub>i</sub> − K<sub>i mod m</sub> + 26) mod 26</code>
+                    </div>
+                    <div class="example-box">
+                        <h4>Worked Example</h4>
+                        <div class="vig-example">
+                            <div class="vig-row"><span>Plain:</span><code>A T T A C K A T D A W N</code></div>
+                            <div class="vig-row"><span>Key:</span><code>L E M O N L E M O N L E</code></div>
+                            <div class="vig-row result-row"><span>Cipher:</span><code>L X F O P V E F R N H R</code></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kasiski -->
+            <div class="accordion-card" data-id="kasiski">
+                <button class="accordion-header" aria-expanded="false">
+                    <div class="acc-icon">🧩</div>
+                    <div class="acc-meta">
+                        <span class="acc-tag">Cryptanalysis</span>
+                        <h3 class="acc-title">Kasiski Examination</h3>
+                    </div>
+                    <svg class="acc-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+                <div class="accordion-body">
+                    <p>Devised by Friedrich Kasiski in 1863, it was the first published attack on the Vigenère cipher. The idea: if the same plaintext fragment aligns with the same part of the key, the resulting ciphertext fragment also repeats. The <strong>distance between repetitions</strong> is a multiple of the key length.</p>
+                    <ol class="steps-list">
+                        <li>Find all repeated trigrams (3-letter sequences) in the ciphertext.</li>
+                        <li>Record the distances between each pair of repetitions.</li>
+                        <li>Compute the GCD of these distances — likely candidates are key lengths.</li>
+                        <li>Use the Index of Coincidence to confirm the best key length.</li>
+                        <li>Decompose the ciphertext into columns and crack each Caesar cipher independently.</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- IoC -->
+            <div class="accordion-card" data-id="ioc">
+                <button class="accordion-header" aria-expanded="false">
+                    <div class="acc-icon">📈</div>
+                    <div class="acc-meta">
+                        <span class="acc-tag">Cryptanalysis</span>
+                        <h3 class="acc-title">Index of Coincidence</h3>
+                    </div>
+                    <svg class="acc-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+                <div class="accordion-body">
+                    <p>The <strong>Index of Coincidence (IoC)</strong>, introduced by William Friedman in 1920, measures the probability that two randomly chosen letters from a text are identical.</p>
+                    <div class="formula-block">
+                        <h4>Formula</h4>
+                        <code>IC = Σ f<sub>i</sub>(f<sub>i</sub>−1) / n(n−1)</code>
+                        <p class="formula-note">where f<sub>i</sub> = frequency of letter i, n = text length</p>
+                    </div>
+                    <div class="ioc-table-info">
+                        <div class="ioc-val"><span class="ioc-badge english">≈ 0.0667</span> Natural English</div>
+                        <div class="ioc-val"><span class="ioc-badge random">≈ 0.0385</span> Random / Uniform text</div>
+                    </div>
+                    <p>When you split the ciphertext into groups of size <em>k</em> and the average IoC approaches <strong>0.0667</strong>, then <em>k</em> is likely the key length.</p>
+                </div>
+            </div>
+
+            <!-- Chi-squared -->
+            <div class="accordion-card" data-id="chisq">
+                <button class="accordion-header" aria-expanded="false">
+                    <div class="acc-icon">χ²</div>
+                    <div class="acc-meta">
+                        <span class="acc-tag">Cryptanalysis</span>
+                        <h3 class="acc-title">Chi-Squared Frequency Analysis</h3>
+                    </div>
+                    <svg class="acc-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+                <div class="accordion-body">
+                    <p>Chi-squared goodness-of-fit measures how closely the letter distribution of a candidate decryption matches <strong>standard English frequencies</strong>. The shift (or column key) that minimises χ² is the most likely answer.</p>
+                    <div class="formula-block">
+                        <h4>Formula</h4>
+                        <code>χ² = Σ (O<sub>i</sub> − E<sub>i</sub>)² / E<sub>i</sub></code>
+                        <p class="formula-note">O<sub>i</sub> = observed count, E<sub>i</sub> = expected count (English frequency × n)</p>
+                    </div>
+                    <div class="freq-preview" id="freqPreview"></div>
+                </div>
+            </div>
+
+        </div><!-- /accordion-grid -->
+    </div>
+</section>
+
+<!-- ══════════════════ CAESAR TOOL ══════════════════ -->
+<section class="section section-alt" id="caesar">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">Tool</span>
+            <h2 class="section-title">Caesar Cipher</h2>
+            <p class="section-desc">Encrypt or decrypt text with a shift of 1–25. Preserves spaces, punctuation, and case.</p>
+        </div>
+
+        <div class="tool-card">
+            <div class="tool-body">
+                <div class="input-group">
+                    <label for="caesarInput" class="input-label">Input Text</label>
+                    <textarea id="caesarInput" class="tool-textarea" placeholder="Type your message here…" rows="4" maxlength="5000"></textarea>
+                    <span class="char-count" id="caesarCharCount">0 / 5000</span>
+                </div>
+
+                <div class="shift-control">
+                    <div class="shift-header">
+                        <label for="caesarShift" class="input-label">Shift Value</label>
+                        <div class="shift-display">
+                            <span id="caesarShiftVal">3</span>
+                        </div>
+                    </div>
+                    <input type="range" id="caesarShift" class="range-slider" min="1" max="25" value="3" aria-label="Shift value">
+                    <div class="range-ticks">
+                        <span>1</span><span>5</span><span>10</span><span>13</span><span>18</span><span>23</span><span>25</span>
+                    </div>
+                </div>
+
+                <div class="tool-buttons">
+                    <button class="btn btn-primary" id="caesarEncryptBtn">
+                        <span>🔒 Encrypt</span>
+                        <div class="btn-spinner" hidden></div>
+                    </button>
+                    <button class="btn btn-secondary" id="caesarDecryptBtn">
+                        <span>🔓 Decrypt</span>
+                        <div class="btn-spinner" hidden></div>
+                    </button>
+                    <button class="btn btn-ghost" id="caesarClearBtn">✕ Clear</button>
+                </div>
+            </div>
+
+            <div class="output-panel" id="caesarOutputPanel">
+                <div class="output-header">
+                    <h3 class="output-title">Output</h3>
+                    <button class="copy-btn" id="caesarCopyBtn" title="Copy to clipboard" aria-label="Copy output">
+                        <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    </button>
+                </div>
+                <div class="output-text" id="caesarOutput" aria-live="polite">—</div>
+            </div>
+
+            <div class="error-msg" id="caesarError" role="alert" hidden></div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════ VIGENÈRE TOOL ══════════════════ -->
+<section class="section" id="vigenere">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">Tool</span>
+            <h2 class="section-title">Vigenère Cipher</h2>
+            <p class="section-desc">Polyalphabetic encryption using a keyword. Watch the Tabula Recta highlight your cipher path.</p>
+        </div>
+
+        <div class="tool-card">
+            <div class="tool-body">
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="vigenereInput" class="input-label">Input Text</label>
+                        <textarea id="vigenereInput" class="tool-textarea" placeholder="Type your message here…" rows="4" maxlength="5000"></textarea>
+                        <span class="char-count" id="vigenereCharCount">0 / 5000</span>
+                    </div>
+                    <div class="input-group key-group">
+                        <label for="vigenereKey" class="input-label">Keyword</label>
+                        <input type="text" id="vigenereKey" class="tool-input" placeholder="e.g. LEMON" pattern="[a-zA-Z]+" maxlength="50" aria-describedby="keyHint">
+                        <span class="hint-text" id="keyHint">Letters only</span>
+                    </div>
+                </div>
+
+                <div class="tool-buttons">
+                    <button class="btn btn-primary" id="vigenereEncryptBtn">
+                        <span>🔒 Encrypt</span>
+                        <div class="btn-spinner" hidden></div>
+                    </button>
+                    <button class="btn btn-secondary" id="vigenereDecryptBtn">
+                        <span>🔓 Decrypt</span>
+                        <div class="btn-spinner" hidden></div>
+                    </button>
+                    <button class="btn btn-ghost" id="vigenereClearBtn">✕ Clear</button>
+                </div>
+            </div>
+
+            <div class="output-panel" id="vigenereOutputPanel">
+                <div class="output-header">
+                    <h3 class="output-title">Output</h3>
+                    <button class="copy-btn" id="vigenereCopyBtn" title="Copy to clipboard" aria-label="Copy Vigenere output">
+                        <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    </button>
+                </div>
+                <div class="output-text" id="vigenereOutput" aria-live="polite">—</div>
+            </div>
+
+            <div class="error-msg" id="vigenereError" role="alert" hidden></div>
+        </div>
+
+        <!-- Tabula Recta -->
+        <div class="tabula-section">
+            <h3 class="tabula-title">Tabula Recta <span class="tabula-hint">(hover over output characters to highlight)</span></h3>
+            <div class="tabula-wrapper">
+                <div class="tabula-scroll">
+                    <table class="tabula-recta" id="tabulaRecta" aria-label="Vigenere tabula recta">
+                        <thead id="tabulaHead"></thead>
+                        <tbody id="tabulaBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════ CRYPTANALYSIS LAB ══════════════════ -->
+<section class="section section-alt" id="cryptanalysis">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">Lab</span>
+            <h2 class="section-title">Cryptanalysis Lab</h2>
+            <p class="section-desc">Break ciphers using automated statistical attacks. Paste any ciphertext and watch the algorithms work.</p>
+        </div>
+
+        <!-- Tab Switcher -->
+        <div class="tab-switcher" role="tablist">
+            <button class="tab-btn active" role="tab" aria-selected="true" data-tab="tab-caesar-crack" id="tabBtnCaesar">Caesar Attack</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-vigenere-crack" id="tabBtnVigenere">Vigenère Attack</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-frequency" id="tabBtnFreq">Frequency Chart</button>
+        </div>
+
+        <!-- ── Tab: Caesar Crack ── -->
+        <div class="tab-panel active" id="tab-caesar-crack" role="tabpanel" aria-labelledby="tabBtnCaesar">
+            <div class="lab-input-area">
+                <div class="input-group">
+                    <label for="caesarCrackInput" class="input-label">Ciphertext to Attack</label>
+                    <textarea id="caesarCrackInput" class="tool-textarea" placeholder="Paste Caesar ciphertext here…" rows="3"></textarea>
+                </div>
+                <div class="lab-buttons">
+                    <button class="btn btn-danger" id="caesarBruteBtn">
+                        <span>⚡ Brute Force (All 25)</span>
+                        <div class="btn-spinner" hidden></div>
+                    </button>
+                    <button class="btn btn-primary" id="caesarCrackBtn">
+                        <span>🎯 Auto-Crack (χ²)</span>
+                        <div class="btn-spinner" hidden></div>
+                    </button>
+                </div>
+            </div>
+
+            <div class="crack-result" id="caesarCrackResult" hidden>
+                <div class="crack-highlight">
+                    <div class="crack-meta">
+                        <span class="crack-label">Best Shift</span>
+                        <span class="crack-value" id="bestShiftVal">—</span>
+                    </div>
+                    <div class="crack-meta">
+                        <span class="crack-label">χ² Score</span>
+                        <span class="crack-value" id="bestChiVal">—</span>
+                    </div>
+                    <div class="crack-full">
+                        <span class="crack-label">Decrypted Text</span>
+                        <div class="crack-text" id="bestDecryptVal">—</div>
+                    </div>
+                </div>
+
+                <!-- Brute Force Table -->
+                <div class="bf-table-wrap">
+                    <h3 class="sub-heading">All 25 Shifts</h3>
+                    <div class="table-scroll">
+                        <table class="data-table" id="bruteForceTable">
+                            <thead>
+                                <tr><th>Shift</th><th>χ² Score</th><th>Decrypted Text (preview)</th></tr>
+                            </thead>
+                            <tbody id="bruteForceBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="error-msg" id="caesarCrackError" role="alert" hidden></div>
+        </div>
+
+        <!-- ── Tab: Vigenère Crack ── -->
+        <div class="tab-panel" id="tab-vigenere-crack" role="tabpanel" aria-labelledby="tabBtnVigenere">
+            <div class="lab-input-area">
+                <div class="input-group">
+                    <label for="vigenereCrackInput" class="input-label">Ciphertext to Attack</label>
+                    <textarea id="vigenereCrackInput" class="tool-textarea" placeholder="Paste Vigenère ciphertext here (at least 150 characters for reliable analysis)…" rows="4"></textarea>
+                </div>
+                <button class="btn btn-danger" id="vigenereCrackBtn">
+                    <span>🧩 Run Full Kasiski + IoC Attack</span>
+                    <div class="btn-spinner" hidden></div>
+                </button>
+            </div>
+
+            <div class="crack-result" id="vigenereCrackResult" hidden>
+                <div class="crack-highlight">
+                    <div class="crack-meta">
+                        <span class="crack-label">Recovered Key</span>
+                        <span class="crack-value key-value" id="vigenereKeyVal">—</span>
+                    </div>
+                    <div class="crack-meta">
+                        <span class="crack-label">Estimated Key Length</span>
+                        <span class="crack-value" id="vigenereKeyLenVal">—</span>
+                    </div>
+                    <div class="crack-full">
+                        <span class="crack-label">Decrypted Plaintext</span>
+                        <div class="crack-text" id="vigenereDecryptedVal">—</div>
+                    </div>
+                </div>
+
+                <!-- Kasiski -->
+                <div class="analysis-section">
+                    <h3 class="sub-heading">Step 1 – Kasiski Examination</h3>
+                    <div class="kasiski-list" id="kasiskiList"></div>
+                </div>
+
+                <!-- IoC Table -->
+                <div class="analysis-section">
+                    <h3 class="sub-heading">Step 2 – Index of Coincidence Table</h3>
+                    <div class="table-scroll">
+                        <table class="data-table" id="iocTable">
+                            <thead><tr><th>Key Length</th><th>Avg. IoC</th><th>Match Quality</th></tr></thead>
+                            <tbody id="iocTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Explanation -->
+                <div class="analysis-section">
+                    <h3 class="sub-heading">Step-by-Step Explanation</h3>
+                    <div class="explanation-box" id="explanationBox"></div>
+                </div>
+            </div>
+            <div class="error-msg" id="vigenereCrackError" role="alert" hidden></div>
+        </div>
+
+        <!-- ── Tab: Frequency Chart ── -->
+        <div class="tab-panel" id="tab-frequency" role="tabpanel" aria-labelledby="tabBtnFreq">
+            <div class="lab-input-area">
+                <div class="input-group">
+                    <label for="freqInput" class="input-label">Text to Analyse</label>
+                    <textarea id="freqInput" class="tool-textarea" placeholder="Paste any text to see its letter frequency distribution…" rows="4"></textarea>
+                </div>
+                <button class="btn btn-primary" id="analyseFreqBtn">
+                    <span>📊 Analyse Frequency</span>
+                </button>
+            </div>
+            <div class="chart-container">
+                <canvas id="freqChart" aria-label="Letter frequency bar chart"></canvas>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ══════════════════ COMPARE ══════════════════ -->
+<section class="section" id="compare">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">Analysis</span>
+            <h2 class="section-title">Caesar vs. Vigenère</h2>
+            <p class="section-desc">A detailed comparison of both ciphers across key cryptographic properties.</p>
+        </div>
+
+        <div class="compare-table-wrap">
+            <table class="compare-table" aria-label="Cipher comparison table">
+                <thead>
+                    <tr>
+                        <th scope="col">Property</th>
+                        <th scope="col" class="caesar-col">Caesar Cipher</th>
+                        <th scope="col" class="vigenere-col">Vigenère Cipher</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Type</strong></td>
+                        <td>Monoalphabetic substitution</td>
+                        <td>Polyalphabetic substitution</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Key</strong></td>
+                        <td>Integer shift 1–25</td>
+                        <td>Alphabetic keyword (length m)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Key Space</strong></td>
+                        <td class="bad">25 possible keys</td>
+                        <td class="good">26<sup>m</sup> possible keys</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Alphabets Used</strong></td>
+                        <td class="bad">1 (monoalphabetic)</td>
+                        <td class="good">m (one per key letter)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Frequency Preservation</strong></td>
+                        <td class="bad">Fully preserved (shifted by k)</td>
+                        <td class="medium">Flattened (harder to analyse)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Primary Attack</strong></td>
+                        <td class="bad">Brute force / frequency analysis</td>
+                        <td class="medium">Kasiski + IoC + chi-squared</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Attack Complexity</strong></td>
+                        <td class="bad">O(25) — trivial</td>
+                        <td class="medium">O(26<sup>m</sup>) — harder but polynomial</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Invented / Described</strong></td>
+                        <td>~100 BC (Julius Caesar)</td>
+                        <td>1553 (Bellaso / Vigenère)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>First Broken</strong></td>
+                        <td>9th century (Al-Kindi)</td>
+                        <td>1863 (Kasiski)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Modern Security</strong></td>
+                        <td class="bad">❌ Completely insecure</td>
+                        <td class="bad">❌ Completely insecure</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="insecurity-notice">
+            <div class="notice-icon">⚠️</div>
+            <div class="notice-content">
+                <h3>Why Both Ciphers Are Insecure Today</h3>
+                <p>Both the Caesar and Vigenère ciphers are <strong>historical artefacts</strong> with no place in modern cryptography. Modern standards use <strong>AES-256</strong> (symmetric) and <strong>RSA/ECC</strong> (asymmetric), which have astronomically larger key spaces, mathematical security proofs, and resistance to all known classical attacks. The NSA's Suite B recommends AES-256 for Top Secret information — a key space of 2<sup>256</sup> ≈ 10<sup>77</sup> compared to Caesar's 25 keys.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════ ABOUT ══════════════════ -->
+<section class="section section-alt" id="about">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">About</span>
+            <h2 class="section-title">Project &amp; Team</h2>
+        </div>
+
+        <div class="about-grid">
+            <div class="about-card project-info">
+                <div class="about-icon">🎓</div>
+                <h3>Project Overview</h3>
+                <p>This website is the frontend component of a college project titled <em>"Implementation and Cryptanalysis of Caesar and Vigenère Ciphers"</em>. It demonstrates cipher implementation, REST API design, and automated cryptanalysis using statistical methods.</p>
+                <div class="tech-stack">
+                    <span class="tech-badge">Java 21</span>
+                    <span class="tech-badge">Spring Boot 3</span>
+                    <span class="tech-badge">HTML5 / CSS3</span>
+                    <span class="tech-badge">Vanilla JS</span>
+                    <span class="tech-badge">Chart.js</span>
+                    <span class="tech-badge">Maven</span>
+                </div>
+            </div>
+
+            <div class="about-card">
+                <div class="about-icon">📚</div>
+                <h3>References</h3>
+                <ul class="ref-list">
+                    <li><a href="https://en.wikipedia.org/wiki/Caesar_cipher" target="_blank" rel="noopener">Wikipedia – Caesar Cipher</a></li>
+                    <li><a href="https://en.wikipedia.org/wiki/Vigen%C3%A8re_cipher" target="_blank" rel="noopener">Wikipedia – Vigenère Cipher</a></li>
+                    <li><a href="https://en.wikipedia.org/wiki/Kasiski_examination" target="_blank" rel="noopener">Wikipedia – Kasiski Examination</a></li>
+                    <li><a href="https://en.wikipedia.org/wiki/Index_of_coincidence" target="_blank" rel="noopener">Wikipedia – Index of Coincidence</a></li>
+                    <li>Stinson, D.R. <em>Cryptography: Theory and Practice</em>, 4th ed. CRC Press, 2018.</li>
+                    <li>Singh, S. <em>The Code Book</em>. Anchor Books, 1999.</li>
+                    <li>Norvig, P. <em>English Letter Frequencies</em>. norvig.com, 2012.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════ FOOTER ══════════════════ -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-top">
+            <div class="footer-brand">
+                <span class="brand-icon">🔐</span>
+                <span class="brand-text">CipherLab</span>
+            </div>
+            <nav class="footer-nav" aria-label="Footer navigation">
+                <a href="#home">Home</a>
+                <a href="#learn">Learn</a>
+                <a href="#caesar">Caesar</a>
+                <a href="#vigenere">Vigenère</a>
+                <a href="#cryptanalysis">Lab</a>
+                <a href="#compare">Compare</a>
+                <a href="#about">About</a>
+            </nav>
+        </div>
+        <div class="footer-divider"></div>
+        <div class="footer-bottom">
+            <p>Implementation &amp; Cryptanalysis of Caesar &amp; Vigenère Ciphers — College Project</p>
+            <p class="footer-note">Built with ❤️ using Java 21, Spring Boot 3, and Vanilla JS</p>
+        </div>
+    </div>
+</footer>
+
+<!-- Toast notification -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Scripts -->
+<script src="js/tabula.js"></script>
+<script src="js/canvas.js"></script>
+<script src="js/api.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
